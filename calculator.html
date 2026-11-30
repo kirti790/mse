@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Pennywise — Expense Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Pennywise home">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span>Pennywise</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="today" id="today"></span>
+        <a class="page-link" href="index.html">← Back</a>
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR MONEY, IN FOCUS</p>
+      <h1>A little clarity<br>goes a long way.</h1>
+      <p class="intro-copy">Keep track of today’s spending and make your budget work for you.</p>
+    </section>
+
+    <section class="summary-grid" aria-label="Budget summary">
+      <article class="summary-card budget-card">
+        <div class="summary-heading">
+          <span class="summary-label">Monthly budget</span>
+          <span class="summary-icon" aria-hidden="true">↗</span>
+        </div>
+        <label class="budget-field" for="budget">
+          <span class="currency-symbol">₹</span>
+          <input id="budget" type="number" min="0" step="0.01" value="2000" aria-label="Monthly budget">
+        </label>
+        <p class="summary-note">Set your spending limit</p>
+      </article>
+
+      <article class="summary-card spent-card">
+        <div class="summary-heading">
+          <span class="summary-label">Total spent</span>
+          <span class="summary-icon" aria-hidden="true">↘</span>
+        </div>
+        <p class="summary-amount" id="total-spent">₹0.00</p>
+        <p class="summary-note">Across all expenses</p>
+      </article>
+
+      <article class="summary-card remaining-card">
+        <div class="summary-heading">
+          <span class="summary-label">Remaining</span>
+          <span class="summary-icon" aria-hidden="true">✳</span>
+        </div>
+        <p class="summary-amount" id="remaining">₹2,000.00</p>
+        <div class="budget-progress" aria-label="Budget used">
+          <span id="progress"></span>
+        </div>
+        <p class="summary-note" id="progress-label">Your budget is ready</p>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel form-panel" aria-labelledby="add-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">NEW ENTRY</p>
+            <h2 id="add-heading">Add an expense</h2>
+          </div>
+          <span class="heading-decoration" aria-hidden="true">＋</span>
+        </div>
+
+        <form id="expense-form">
+          <label class="form-label" for="expense-name">Expense name</label>
+          <input id="expense-name" name="name" type="text" placeholder="e.g. Morning coffee" maxlength="60" required>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label" for="expense-amount">Amount</label>
+              <div class="amount-input">
+                <span aria-hidden="true">₹</span>
+                <input id="expense-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="expense-category">Category</label>
+              <select id="expense-category" name="category" required>
+                <option value="Food">🍽️ &nbsp; Food</option>
+                <option value="Transport">🚲 &nbsp; Transport</option>
+                <option value="Shopping">🛍️ &nbsp; Shopping</option>
+                <option value="Bills">🧾 &nbsp; Bills</option>
+                <option value="Health">🌿 &nbsp; Health</option>
+                <option value="Other">✦ &nbsp; Other</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="add-button" type="submit"><span aria-hidden="true">＋</span> Add expense</button>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel expenses-panel" aria-labelledby="expenses-heading">
+        <div class="panel-heading expenses-heading">
+          <div>
+            <p class="eyebrow">YOUR ACTIVITY</p>
+            <h2 id="expenses-heading">Recent expenses <span class="count-badge" id="expense-count">0</span></h2>
+          </div>
+        </div>
+        <div class="expense-list" id="expense-list" aria-live="polite"></div>
+        <div class="empty-state" id="empty-state">
+          <span class="empty-illustration" aria-hidden="true">✳</span>
+          <p>No expenses yet</p>
+          <span>Your spending will show up here.</span>
+        </div>
+        <p class="list-footer" id="list-footer">A fresh start. Every day.</p>
+      </section>
+    </section>
+
+    <footer>Small steps add up. You’ve got this <span aria-hidden="true">✳</span></footer>
+  </main>
+</body>
+</html>
