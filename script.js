@@ -20,6 +20,7 @@ const progressElement = document.querySelector("#progress");
 const progressLabel = document.querySelector("#progress-label");
 const countElement = document.querySelector("#expense-count");
 const formMessage = document.querySelector("#form-message");
+const storageKey = "pennywise-state";
 
 let expenses = [];
 
@@ -30,39 +31,36 @@ function formatCurrency(value) {
   }).format(value);
 }
 
-async function requestJson(url, options) {
-  const response = await fetch(url, options);
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || "The database request failed.");
-  }
-  return response.status === 204 ? null : response.json();
+function saveData(nextExpenses, budget) {
+  localStorage.setItem(storageKey, JSON.stringify({ expenses: nextExpenses, budget }));
 }
 
-async function loadSavedData() {
+function loadSavedData() {
   try {
-    const savedData = await requestJson("/api/state");
-    expenses = savedData.expenses;
-    budgetInput.value = String(savedData.budget);
+    const savedData = localStorage.getItem(storageKey);
+    if (savedData) {
+      const state = JSON.parse(savedData);
+      if (!Array.isArray(state.expenses) || !Number.isFinite(state.budget) || state.budget < 0) {
+        throw new Error("Saved expense data is invalid.");
+      }
+      expenses = state.expenses;
+      budgetInput.value = String(state.budget);
+    }
   } catch (error) {
-    console.error("Could not load expense data.", error);
-    formMessage.textContent = "Could not connect to the database.";
+    console.error("Could not load saved expense data.", error);
+    formMessage.textContent = "Saved expense data could not be loaded from this browser.";
   }
   render();
 }
 
-async function saveBudget() {
+function saveBudget() {
   const budget = Number(budgetInput.value);
   if (!Number.isFinite(budget) || budget < 0) return;
   try {
-    await requestJson("/api/budget", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ budget })
-    });
+    saveData(expenses, budget);
   } catch (error) {
     console.error("Could not save the budget.", error);
-    formMessage.textContent = "Your budget could not be saved.";
+    formMessage.textContent = "Your budget could not be saved in this browser.";
   }
 }
 
@@ -106,16 +104,15 @@ function renderExpenses() {
     deleteButton.type = "button";
     deleteButton.textContent = "×";
     deleteButton.setAttribute("aria-label", `Delete ${expense.name}`);
-    deleteButton.addEventListener("click", async () => {
+    deleteButton.addEventListener("click", () => {
       try {
-        await requestJson(`/api/expenses/${encodeURIComponent(expense.id)}`, {
-          method: "DELETE"
-        });
-        expenses = expenses.filter((entry) => entry.id !== expense.id);
+        const nextExpenses = expenses.filter((entry) => entry.id !== expense.id);
+        saveData(nextExpenses, Number(budgetInput.value));
+        expenses = nextExpenses;
         render();
       } catch (error) {
         console.error("Could not delete expense.", error);
-        formMessage.textContent = "The expense could not be deleted.";
+        formMessage.textContent = "The expense could not be deleted from this browser.";
       }
     });
 
@@ -152,7 +149,7 @@ function render() {
   renderSummary();
 }
 
-form.addEventListener("submit", async (event) => {
+form.addEventListener("submit", (event) => {
   event.preventDefault();
   formMessage.textContent = "";
 
@@ -172,18 +169,15 @@ form.addEventListener("submit", async (event) => {
   };
 
   try {
-    await requestJson("/api/expenses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(expense)
-    });
-    expenses.unshift(expense);
+    const nextExpenses = [expense, ...expenses];
+    saveData(nextExpenses, Number(budgetInput.value));
+    expenses = nextExpenses;
     form.reset();
     render();
     nameInput.focus();
   } catch (error) {
     console.error("Could not add expense.", error);
-    formMessage.textContent = "The expense could not be saved.";
+    formMessage.textContent = "The expense could not be saved in this browser.";
   }
 });
 

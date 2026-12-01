@@ -1,19 +1,26 @@
-# Pennywise EC2 + RDS setup
+# mymoney
 
-Pennywise uses Node.js/Express on EC2 and Amazon RDS MySQL for expense and budget storage.
+mymoney is a simple personal expense tracker. Set a monthly budget, record expenses by category, and see your spending and remaining budget at a glance.
 
-## EC2 setup
+## Getting started
 
-1. Create an RDS MySQL instance.
-2. Run `schema.sql` against the RDS instance.
-3. Create an application MySQL user and restrict it to the `pennywise` database.
-4. Add EC2 as an allowed source in the RDS security group for TCP port `3306`.
-5. Copy `.env.example` to `.env` and set the RDS endpoint and credentials.
-6. Run:
+No server or package installation is required. Open `index.html` in a web browser, then select **Open calculator** or **Let’s get started**.
 
-```powershell
-npm install
-npm start
-```
+You can also open `calculator.html` directly.
 
-The app will be available on port `3000`. Put an Nginx reverse proxy in front if port `80` or HTTPS is needed.
+## Features
+
+- Set and update a monthly budget.
+- Add expenses with a name, amount, and category.
+- View total spending, remaining budget, and recent expenses.
+- Delete expenses.
+- Save the budget and expenses in your browser using local storage.
+
+Your data stays in the browser where you use the app. Clearing that browser's site data will remove saved expenses and budget information.
+
+## Project files
+
+- `index.html` — welcome page.
+- `calculator.html` — expense tracker.
+- `script.js` — calculator behavior and local storage.
+- `style.css` — page styling and responsive layout.
